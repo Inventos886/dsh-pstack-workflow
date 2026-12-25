@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLAYBOOKS } from '../lib/playbooks.js';
-import { PINNED_UPSTREAM, UPSTREAM_VERSION_URL } from '../lib/upstream.js';
+import { PINNED_CURSOR_TEAM_KIT, PINNED_UPSTREAM, UPSTREAM_VERSION_URL } from '../lib/upstream.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,9 +55,9 @@ const PRINCIPLE_NAMES = [
   'type-system-discipline',
 ];
 
-// dsh-pstack-prive 额外提供、不属于 pstack 原生技能集的技能，不应随包。
+// dsh-pstack-prive 额外提供、既不属于 pstack 原生技能集也不在随包 cursor-team-kit 3 个技能内的技能，不应随包。
 const LEGACY_EXTRA_SKILLS = [
-  'agent-browser', 'babysit', 'control-cli', 'control-ui', 'deslop', 'docs-drift',
+  'agent-browser', 'babysit', 'docs-drift',
   'domain-modeling', 'fix-ci', 'fix-merge-conflicts', 'get-pr-comments',
   'make-pr-easy-to-review', 'pre-release-review', 'setup-project-docs',
   'thermo-nuclear-code-quality-review', 'thermo-nuclear-review', 'thermos',
@@ -146,6 +146,19 @@ test('lib/upstream.js 与 upstream/lock.json 及版本检查地址一致', () =>
   assert.equal(UPSTREAM_VERSION_URL, 'https://raw.githubusercontent.com/backnotprop/pstack/main/plugin.json');
 });
 
+test('lib/upstream.js 与 upstream/cursor-team-kit/lock.json 一致并钉定 3 个技能', () => {
+  const lock = JSON.parse(read('upstream/cursor-team-kit/lock.json'));
+  assert.equal(PINNED_CURSOR_TEAM_KIT.source, 'https://github.com/cursor/plugins');
+  assert.equal(PINNED_CURSOR_TEAM_KIT.commit, 'ca782ed8b3c2c521cead8e1720d55c3a5dbf2347');
+  assert.equal(PINNED_CURSOR_TEAM_KIT.path, 'cursor-team-kit');
+  assert.deepEqual([...PINNED_CURSOR_TEAM_KIT.skills], ['control-cli', 'control-ui', 'deslop']);
+  assert.ok(Object.isFrozen(PINNED_CURSOR_TEAM_KIT));
+  assert.equal(lock.source, PINNED_CURSOR_TEAM_KIT.source);
+  assert.equal(lock.commit, PINNED_CURSOR_TEAM_KIT.commit);
+  assert.equal(lock.path, PINNED_CURSOR_TEAM_KIT.path);
+  assert.deepEqual([...lock.skills].sort(), [...PINNED_CURSOR_TEAM_KIT.skills].sort());
+});
+
 test('lib/playbooks.js 恰好 22 个且与 dist playbook 文件名一致', () => {
   assert.equal(PLAYBOOKS.length, 22);
   assert.equal(new Set(PLAYBOOKS).size, 22);
@@ -216,19 +229,26 @@ test('poteto-help 与 setup-pstack 已完成 DSH 适配', () => {
   assert.ok(setup.includes('no role models or budgets to configure'));
 });
 
-test('dist/pstack/skills 与上游快照一致，包含 60 个 pstack 原生技能且不含旧插件额外技能', () => {
+test('dist/pstack/skills 包含 60 个 pstack 原生技能与 3 个 Cursor Team Kit 技能，且不含其他旧插件技能', () => {
   const skillsRoot = path.join(ROOT, 'dist', 'pstack', 'skills');
   const upstreamRoot = path.join(ROOT, 'upstream', 'pstack', 'skills');
+  const vendoredRoot = path.join(ROOT, 'upstream', 'cursor-team-kit', 'skills');
   assert.ok(existsSync(skillsRoot), '缺少 dist/pstack/skills（需先执行 pnpm run build）');
   const actual = readdirSync(skillsRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  const expected = readdirSync(upstreamRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-  assert.equal(actual.length, 60);
+  const listDirs = (dir) =>
+    readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+  const native = listDirs(upstreamRoot);
+  const vendored = listDirs(vendoredRoot);
+  const expected = [...native, ...vendored].sort();
+  assert.equal(native.length, 60);
+  assert.deepEqual(vendored, ['control-cli', 'control-ui', 'deslop']);
+  assert.equal(actual.length, 63);
   assert.deepEqual(actual, expected);
   assert.ok(actual.includes('poteto-mode'));
   for (const name of PRINCIPLE_NAMES) {
@@ -237,11 +257,20 @@ test('dist/pstack/skills 与上游快照一致，包含 60 个 pstack 原生技�
   for (const name of actual) {
     assert.ok(existsSync(path.join(skillsRoot, name, 'SKILL.md')), `${name} 缺少 SKILL.md`);
   }
+  for (const name of vendored) {
+    assert.equal(
+      readFileSync(path.join(skillsRoot, name, 'SKILL.md'), 'utf8'),
+      readFileSync(path.join(vendoredRoot, name, 'SKILL.md'), 'utf8'),
+      `${name} 应与 cursor-team-kit 快照一致`,
+    );
+  }
   for (const name of LEGACY_EXTRA_SKILLS) {
     assert.equal(actual.includes(name), false, `不应包含旧插件额外技能 ${name}`);
   }
   assert.ok(existsSync(path.join(skillsRoot, 'poteto-mode', 'worker.md')));
   assert.ok(existsSync(path.join(ROOT, 'dist', 'pstack', 'docs', 'harness', 'dsh.md')));
+  assert.ok(existsSync(path.join(ROOT, 'dist', 'pstack', 'cursor-team-kit', 'LICENSE')));
+  assert.ok(existsSync(path.join(ROOT, 'dist', 'pstack', 'cursor-team-kit', 'lock.json')));
   assert.equal(existsSync(path.join(ROOT, 'dist', 'pstack', 'agents')), false);
   assert.equal(existsSync(path.join(ROOT, 'dist', 'pstack', 'docs', 'guide')), false);
 });

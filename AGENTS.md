@@ -14,13 +14,14 @@
   - `gate-tool.js`：`pstack_gate` 工具定义。
   - `version.js`：semver 比较与上游版本检查。
   - `routes.js`：`/api/pstack-workflow/*` 路由、loopback 栅栏与 JSON 读写。
-  - `playbooks.js`：22 个 playbook 名称；`upstream.js`：上游钉定版本与版本检查地址。
-- `upstream/pstack/`：pstack 原生技能集上游快照（60 个技能，含 `poteto-mode` 的 playbooks、references、scripts 与 `worker.md`）；`upstream/lock.json`：钉定记录。只放 pstack 原生技能，不引入 `dsh-pstack-prive` 的额外技能（如 `deslop`、`control-ui`、`domain-modeling`）。
+  - `playbooks.js`：22 个 playbook 名称；`upstream.js`：pstack 与 cursor-team-kit 的钉定元数据及版本检查地址。
+- `upstream/pstack/`：pstack 原生技能集上游快照（60 个技能，含 `poteto-mode` 的 playbooks、references、scripts 与 `worker.md`）；`upstream/lock.json`：pstack 钉定记录。
+- `upstream/cursor-team-kit/`：pstack 引用的 Cursor Team Kit 技能上游快照（恰好 `deslop`、`control-ui`、`control-cli` 3 个技能，附 LICENSE 与 `lock.json` 钉定记录，来源 `cursor/plugins`）。两个快照都保持原样；不引入 `dsh-pstack-prive` 的其他额外技能（如 `domain-modeling`、`writing-for-agents`）。
 - `overrides/pstack/`：DSH 适配覆盖文件（恰好 27 个：`docs/harness/dsh.md`；`poteto-mode`、`principle-type-system-discipline`、19 个含 Cursor 名称的技能适配提示、`poteto-help` 与 `setup-pstack` 的 DSH 版 `SKILL.md`；`poteto-mode/scripts/` 下的 `worktree-audit.sh`、`watch-pr/github.ts` 与 `github.test.ts`）。
 - `scripts/`：`generate-skills.mjs`（生成）、`check-skills.mjs`（生成一致性/技能结构）、`check-manifest.mjs`（清单与装配）。
-- `dist/pstack/`：生成的随包技能树，不要手改；由 `pnpm run build` 重建。
+- `dist/pstack/`：生成的随包技能树（60 个 pstack 技能 + 3 个 Cursor Team Kit 技能 + `cursor-team-kit/LICENSE` 与 `lock.json`），不要手改；由 `pnpm run build` 重建。
 - `tests/`：Node 内置测试（离线，注入假对象）。
-- `.engineering-workflow/`：需求规格、设计与验收文档（`pstack-dsh-rebuild/`、`pstack-status-tab/`）。
+- `.engineering-workflow/`：需求规格、设计与验收文档（`pstack-dsh-rebuild/`、`pstack-status-tab/`、`pstack-vendored-skills/`）。
 
 ## 命令
 
@@ -42,12 +43,13 @@
 - 不使用 `ctx.systemPrompt`；门禁只通过 `ctx.tools.guard`、`pstack_gate` 与 `agent/pre-step` 实现。不实现检查点。
 - 守卫与注入器读取状态失败时放行（失败开放）；`resolveState` 同步读取 sidecar 缓存与设置缓存。
 - `skill_required` 依赖注入器把技能消息写入会话并持久化 `skillLoaded`；技能消息按 `source.kind='skill-invocation'`、`name='poteto-mode'` 去重；门禁上下文按 `source.kind='pstack-workflow-gate'` 与 `key`（当前 playbook 或 `-`）去重，保留 `decision` 其他字段。去重同时检查当前 step 的 `payload.messages`/`decision.messages` 与会话可见历史（`session.surface.nodes` 经 `session.eventAt` 读取的 `user/message` 事件）；`agent/pre-step` 的 `payload.messages` 只是本 step 认领的新消息，不含历史，不得只据此判重。
-- 技能文本只允许通过 `overrides/` 做 DSH 适配；`upstream/` 保持原样。改覆盖文件后运行 `pnpm run build && pnpm run check:skills`。
+- 技能文本只允许通过 `overrides/` 做 DSH 适配；`upstream/` 保持原样（pstack 技能与 cursor-team-kit 技能原样随包）。改覆盖文件后运行 `pnpm run build && pnpm run check:skills`。
 - 测试必须离线：版本检查注入假 fetch，路由用假 req/res，客户端用假 `window.__ModuleLoader__` 与假 React/ctx/fetch（标签页测试注入假 `sessions`/事件源）；不发起真实网络请求，不运行真实 DSH 会话。
 
 ## 已知坑
 
 - `dist/pstack/` 是生成产物，手改会被 `check:skills` 判为漂移；`check:manifest` 依赖 build 已生成 `dist/pstack/skills`。
+- 技能计数必须同步：`scripts/generate-skills.mjs` 复制两个上游快照，`scripts/check-skills.mjs`、`tests/static.test.js`、README 与 AGENTS 都按 60 个 pstack + 3 个 cursor-team-kit = 63 个技能校验；改快照或锁定时同步这些位置与 `lib/upstream.js`。
 - `check:skills` 扫描相对引用时跳过围栏代码块，避免把 `show-me-your-work` 示例 TSV 里的 `scripts/snapshot.sh` 之类示例数据误报为缺失文件。
 - `cordis.patch.yml` 的 `bundledSkillDir` 用 `!!js` 表达式按本包 `package.json` 解析；改包名时同步该表达式与 `scripts/check-manifest.mjs`。
 - `worktree-audit.sh` 只搜索 `*.jsonl.zstd`，明文会话日志不匹配。

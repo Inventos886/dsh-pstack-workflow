@@ -1,6 +1,6 @@
 {
   "name": "dsh-pstack-workflow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "pstack for DeepSeek Harness: poteto-mode skills with a tool-level Poteto gate, minimal settings, and upstream version check.",
   "repository": {
@@ -27,6 +27,7 @@
     "dist",
     "scripts",
     "upstream/lock.json",
+    "upstream/cursor-team-kit/lock.json",
     "cordis.patch.yml",
     "locale",
     "icon.svg",

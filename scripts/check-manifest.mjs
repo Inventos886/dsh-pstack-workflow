@@ -18,6 +18,7 @@ const RUNTIME_PATHS = [
   'dist',
   'scripts',
   'upstream/lock.json',
+  'upstream/cursor-team-kit/lock.json',
   'cordis.patch.yml',
   'locale',
   'icon.svg',

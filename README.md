@@ -1,16 +1,16 @@
 # dsh-pstack-workflow
 
-pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack 0.15.51 的原生技能集（`poteto-mode` 主技能、22 个 playbook、24 个 `principle-*` 技能和其余 35 个 pstack 原生技能，共 60 个技能，另有 `worker.md` 与适配脚本），并用工具级门禁控制 Poteto 会话，而不只是向提示词注入提醒。
+pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack 0.15.51 的原生技能集（`poteto-mode` 主技能、22 个 playbook、24 个 `principle-*` 技能和其余 35 个 pstack 原生技能，共 60 个技能，另有 `worker.md` 与适配脚本），以及 pstack 引用的 3 个 Cursor Team Kit 技能（`deslop`、`control-ui`、`control-cli`），共 63 个技能，并用工具级门禁控制 Poteto 会话，而不只是向提示词注入提醒。
 
 ## 版本与适用环境
 
-- 当前版本：`0.1.0`
+- 当前版本：`0.1.1`
 - 适用 DSH 版本：`0.3.0-rc5`（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.5`）
 - 运行环境：Node.js >= 20
 
 ## 功能
 
-- **原生技能接入**：`cordis.patch.yml` 插入本插件与 `dsh-skill-filesystem` 技能提供方 `pstack-workflow`，技能目录为包内 `dist/pstack/skills`（60 个 pstack 原生技能）。DSH 适配说明在 `dist/pstack/docs/harness/dsh.md`，技能文本的 DSH 适配覆盖写在 `overrides/pstack/`。
+- **原生技能接入**：`cordis.patch.yml` 插入本插件与 `dsh-skill-filesystem` 技能提供方 `pstack-workflow`，技能目录为包内 `dist/pstack/skills`（60 个 pstack 原生技能与 3 个随包的 Cursor Team Kit 技能，共 63 个）。DSH 适配说明在 `dist/pstack/docs/harness/dsh.md`，技能文本的 DSH 适配覆盖写在 `overrides/pstack/`。
 - **Poteto 纯门禁**：全局设置在 `$DSH_HOME/pstack-workflow/settings.json`，会话状态在 DSH sidecar 域 `pstack_workflow` 的表 `sessions`。门禁对非子代理、预设不是 `minimal`/`chat` 的会话生效，激活条件为 `gateMode=on`，或 `gateMode=follow` 且会话工作流开启。激活后：
   - `agent/pre-step` 仅在缺少可见记录时补注入，不向系统提示注入任何文本：门禁激活后首次 step 注入一条 `poteto-mode` 技能消息；仅在技能消息从会话可见历史（`surface.nodes`）被裁剪后，下一个 step 才会重新注入一次。门禁状态上下文按当前 playbook 键（未申报为 `-`）在可见历史中去重，每个键至多注入一次；申报或切换 playbook 后注入一次新键上下文，切回已注入过的键不重复注入；
   - `skill_required`：`write`/`edit`/`apply_patch` 前 `poteto-mode` 技能必须已加载；
@@ -28,7 +28,7 @@ pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack
 
 ### 从 npm 安装（推荐）
 
-本包已发布到 npm（包名 `dsh-pstack-workflow`，当前版本 0.1.0）：
+本包已发布到 npm（包名 `dsh-pstack-workflow`，当前版本 0.1.1）：
 
 - 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `dsh-pstack-workflow`，确认后选择启用；
 - 或在会话中由主代理执行 `plugin_manager({ action: 'install_bundle', target: 'dsh-pstack-workflow' })`；
@@ -38,16 +38,16 @@ npm 包已包含预构建的 `dist/`，安装时不需要运行构建脚本。
 
 ### 从 GitHub Release 安装（tarball）
 
-0.1.0 的发布包是 Release 附件 `dsh-pstack-workflow-0.1.0.tgz`：
+0.1.1 的发布包是 Release 附件 `dsh-pstack-workflow-0.1.1.tgz`：
 
-- 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `https://github.com/Inventos886/dsh-pstack-workflow/releases/download/v0.1.0/dsh-pstack-workflow-0.1.0.tgz`（或先下载该附件，再输入其绝对路径）；
+- 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `https://github.com/Inventos886/dsh-pstack-workflow/releases/download/v0.1.1/dsh-pstack-workflow-0.1.1.tgz`（或先下载该附件，再输入其绝对路径）；
 - 或在会话中由主代理执行 `plugin_manager({ action: 'install_bundle', target: '<tarball URL 或绝对路径>' })`；
-- 或使用命令行：`dsh plugin --profile web add ./dsh-pstack-workflow-0.1.0.tgz`（把 `web` 换成实际使用的 profile 名）。
+- 或使用命令行：`dsh plugin --profile web add ./dsh-pstack-workflow-0.1.1.tgz`（把 `web` 换成实际使用的 profile 名）。
 
 ### 从 Git 仓库安装
 
 ```sh
-dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.0
+dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.1
 ```
 
 “添加插件”与 `plugin_manager` 的 `install_bundle` 接受同一 spec。`dist/` 已随仓库提交，安装时不需要运行构建脚本；建议固定到 tag 或 commit，避免后续推送改变实际运行内容。
@@ -71,7 +71,7 @@ dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.0
 
 ## 范围与限制
 
-- 随包只包含 pstack 原生 60 个技能。pstack 上游的 `agents/` 与 `docs/guide/` 不在范围内，`poteto-help` 对指南内容给出上游公开地址；旧插件 `dsh-pstack-prive` 额外提供的技能（如 `deslop`、`control-ui`、`control-cli`、`domain-modeling` 等）不随包。Cursor 专属能力（云代理、Projects、Bugbot、内联视频、子代理中断、只读沙箱、按角色模型路由）按 `dist/pstack/docs/harness/dsh.md` 的映射处理。
+- 随包包含 pstack 原生 60 个技能与 pstack 引用的 3 个 Cursor Team Kit 技能（`deslop`、`control-ui`、`control-cli`），共 63 个技能。pstack 上游的 `agents/` 与 `docs/guide/` 不在范围内，`poteto-help` 对指南内容给出上游公开地址；旧插件 `dsh-pstack-prive` 的其他额外技能（如 `domain-modeling`、`writing-for-agents` 等）不随包。Cursor 专属能力（云代理、Projects、Bugbot、内联视频、子代理中断、只读沙箱、按角色模型路由）按 `dist/pstack/docs/harness/dsh.md` 的映射处理。
 - 不含检查点功能、系统提示注入、会话内开关（“pstack 状态”标签页仅只读展示）、手动技能选择器、徽章或完整设置页。
 - “pstack 状态”标签页排在现有会话标签之后；是否直接显示在标签栏或收入“…”更多菜单由 DSH 标签栏宽度预算与固定规则决定，本插件不强制，也不修改 DSH 本体。
 - “pstack 状态”标签页仅在打开时读取一次，并在当前会话的持久事件变化时刷新，不轮询；流式输出产生的瞬时片段不触发刷新，也不会逐片请求状态接口。全局设置变更（设置页修改 `gateMode`/`potetoDefault`）不会产生会话事件，因此要等下一次会话事件到达或重新打开标签页后才刷新。读取失败时显示“读取会话状态失败”与错误详情，并可用“重试”再次读取。`active` 由宿主计算，标签页只展示会话状态接口的结果。
@@ -83,4 +83,4 @@ dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.0
 
 ## 署名
 
-本项目自身代码与 DSH 适配内容按 MIT 协议发布，见根目录 [LICENSE](LICENSE)。随包技能内容来自 pstack 0.15.51（MIT，原作者 Lauren Tan），原许可与 `plugin.json` 随包放在 `dist/pstack/LICENSE`、`dist/pstack/plugin.json`。DSH 适配文档与插件实现为本项目新编写。
+本项目自身代码与 DSH 适配内容按 MIT 协议发布，见根目录 [LICENSE](LICENSE)。随包技能内容来自 pstack 0.15.51（MIT，原作者 Lauren Tan），原许可与 `plugin.json` 随包放在 `dist/pstack/LICENSE`、`dist/pstack/plugin.json`。随包还包含 Cursor Team Kit 的 `deslop`、`control-ui`、`control-cli` 三个技能（MIT，Copyright (c) 2026 Cursor，来源 `cursor/plugins` 提交 `ca782ed8b3c2c521cead8e1720d55c3a5dbf2347`），原许可放在 `dist/pstack/cursor-team-kit/LICENSE`，钉定记录在 `dist/pstack/cursor-team-kit/lock.json`。DSH 适配文档与插件实现为本项目新编写。

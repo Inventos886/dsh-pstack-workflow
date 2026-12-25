@@ -12,7 +12,7 @@ Answer the user's question about pstack, hand them a prompt they can send, and l
 
 If the user asks you to do work with pstack, read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and mention once that the plugin's **pstack 工作流** settings block controls the Poteto gate.
 
-This file maps questions to the skills and the upstream guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. This package bundles every pstack skill except the Cursor Team Kit skills (`/deslop`, `control-ui`, `control-cli`) and `signal`. The upstream guide pages and `agents/` are not bundled; for those, give the user the public copy at `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path. For installation, point to the `dsh-pstack-workflow` plugin README or the DeepSeek Harness Plugins page.
+This file maps questions to the skills and the upstream guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. This package bundles every pstack skill and the three Cursor Team Kit skills pstack references (`/deslop`, `control-ui`, `control-cli`); `signal` is not bundled. The upstream guide pages and `agents/` are not bundled; for those, give the user the public copy at `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path. For installation, point to the `dsh-pstack-workflow` plugin README or the DeepSeek Harness Plugins page.
 
 ## Find out what they need
 
@@ -67,6 +67,9 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
+| Remove AI-generated code slop and clean up code style before commit | [`/deslop`](../deslop/SKILL.md) |
+| Build or adapt a local browser/CDP harness to drive a Web or Electron UI | [`/control-ui`](../control-ui/SKILL.md) |
+| Build or adapt a local harness to drive an interactive CLI or TUI | [`/control-cli`](../control-cli/SKILL.md) |
 | Clean AI tells out of prose | [`/unslop`](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/technical-writing`](../technical-writing/SKILL.md) |
 | Hear the last reply again in plain words | [`/bro`](../bro/SKILL.md) |
@@ -98,7 +101,7 @@ Close calls:
 
 Other capabilities named by pstack:
 
-- `/deslop`, `control-cli`, and `control-ui` are Cursor Team Kit skills and are not bundled with this package. Say they are not bundled and follow the closest bundled principle.
+- `/deslop`, `control-cli`, and `control-ui` are bundled Cursor Team Kit skills; load them by exact name with the native `skill` tool.
 - Cursor's `/loop` and `/create-skill` have no DSH command; follow the DSH adapter's **仅 Cursor 有的能力** section.
 
 ## Playbooks and principles

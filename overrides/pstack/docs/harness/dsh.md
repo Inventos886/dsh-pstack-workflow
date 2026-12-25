@@ -8,7 +8,7 @@ pstack 技能文本使用 Cursor 名称。在 DeepSeek Harness（DSH）中，按
 - 通过其他工具管理：按该工具自身的说明取得对应能力。
 - 没有 DSH 等价物：按条目里的替代或跳过说明处理。不要把已跳过的 Cursor 特性当作可用功能重试。
 
-本包打包了全部 60 个上游 pstack 技能：`poteto-mode`、24 个 `principle-*` 技能、其余 pstack 工作流技能，以及 `poteto-mode` 的 `worker.md`、`playbooks/`、`references/` 与 `scripts/`，并附带本适配文档和上游 LICENSE/plugin.json。上游的 `agents/` 目录与 `docs/guide/` 页面不随包；用户索要这些文件时，给出 `https://github.com/cursor/plugins/blob/main/pstack/` 加对应路径的公开地址。pstack 之外的技能（`deslop`、`control-ui`、`control-cli`、`signal`）不随包。步骤要求你使用其中之一时，说明该技能未随包，并改用最接近的已随包原则。
+本包打包了全部 60 个上游 pstack 技能：`poteto-mode`、24 个 `principle-*` 技能、其余 pstack 工作流技能，以及 `poteto-mode` 的 `worker.md`、`playbooks/`、`references/` 与 `scripts/`；另随包附带 pstack 引用的 3 个 Cursor Team Kit 技能（`deslop`、`control-ui`、`control-cli`，来自 `cursor/plugins` 的 `cursor-team-kit`，MIT 许可），并附带本适配文档、上游 LICENSE/plugin.json 与 Cursor Team Kit LICENSE。上游的 `agents/` 目录与 `docs/guide/` 页面不随包；用户索要这些文件时，给出 `https://github.com/cursor/plugins/blob/main/pstack/` 加对应路径的公开地址。`signal` 不在随包技能内，pstack 当前文本也未把它作为技能引用。
 
 ## 工具
 
@@ -17,8 +17,18 @@ pstack 技能文本使用 Cursor 名称。在 DeepSeek Harness（DSH）中，按
 | `Task` | `subagent` 启动一个全新子代理并立即返回其名称；`subagent_fork` 则用当前对话作为子代理的初始上下文。把任务放在 `prompt`，简短标签放在 `description`。子代理在调用方工作目录启动；未传 `agent_preset` 时继承主会话的预设。`prompt` 的第一行必须是 `Read <path>/worker.md before anything else.`，其中 `<path>` 是 `poteto-mode` 技能目录的绝对路径。 |
 | `AskQuestion` | `ask_user` 向用户发送问题卡。在子会话中，把问题放在子代理的结果里，让父代理发问。若会话只暴露原生 `ask_user_question` 工具，则按该工具自己的 schema 使用；若没有可用的提问工具，用纯文本提问并说明无法发卡片。 |
 | 打开待办列表，或把步骤复制到待办工具 | `todo_write` 整体替换列表；状态为 `pending`、`in_progress`、`completed`，没有 `skipped`。跳过的步骤仍保持可见，写为 `skip: <reason> - <step>` 并标记为 `completed`。当会话暴露 DSH Timeline 插件时，它提供 `timeline_tree`、`timeline_tasks`、`timeline_pull`、`timeline_read`、`timeline_reply` 用于持久任务树；把它们与 `todo_write` 一同视为 timeline/待办工具集。两者都不可用时，把清单留在回复里。 |
-| 运行另一个 pstack 技能（`/name` 或“**name** 技能”） | `skill` 按精确名称加载目录中的技能。带 `disable-model-invocation: true` 的技能对 `skill` 隐藏，需用 `read` 读取 `<pstack>/skills/<name>/SKILL.md`。用户发出 `/name` 手势时会直接注入该技能，不要再调 `skill`。所有随包 pstack 技能都在 `<pstack>/skills/` 下；pstack 之外的技能不在目录中，应如实说明，不要编造内容。 |
+| 运行另一个 pstack 技能（`/name` 或“**name** 技能”） | `skill` 按精确名称加载目录中的技能。带 `disable-model-invocation: true` 的技能对 `skill` 隐藏，需用 `read` 读取 `<pstack>/skills/<name>/SKILL.md`。用户发出 `/name` 手势时会直接注入该技能，不要再调 `skill`。所有随包技能（60 个 pstack 技能与 3 个 Cursor Team Kit 技能）都在 `<pstack>/skills/` 下；目录中不存在的技能不要编造内容。 |
 | `Grep`、`Glob` | `grep` 与 `glob` 是 DSH 原生工具，`grep` 接受 ripgrep 语法。只有两者都不可用时才用 `bash` 调 `rg`。 |
+
+## 随包的 Cursor Team Kit 技能
+
+pstack 文本引用的 3 个 Cursor Team Kit 技能已随包放在 `<pstack>/skills/`，与 pstack 技能一样用原生 `skill` 按精确名称加载：
+
+- `deslop`：清理提交前 diff 中的代码 slop；`unslop` 只处理 prose。
+- `control-ui`：为本地 Web、IDE 或 Electron UI 搭建浏览器/CDP harness，用于界面验证、截图与性能分析。
+- `control-cli`：为交互式 CLI/TUI 搭建本地 harness，用于终端流程验证、性能分析与演示录制。
+
+它们的浏览器、Playwright、tmux 或 PTY 依赖写在其自身 `SKILL.md` 中；按当前环境已有工具选用，不要仅为此新增项目依赖。
 
 ## 子代理启动与子代理字段
 

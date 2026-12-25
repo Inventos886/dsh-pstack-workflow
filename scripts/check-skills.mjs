@@ -6,9 +6,10 @@ import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PINNED_UPSTREAM } from '../lib/upstream.js';
+import { PINNED_CURSOR_TEAM_KIT, PINNED_UPSTREAM } from '../lib/upstream.js';
 import { PLAYBOOKS } from '../lib/playbooks.js';
 import {
+  CURSOR_TEAM_KIT_ROOT,
   DIST_PSTACK,
   OVERRIDES_ROOT,
   POTETO_SKILL_NAME,
@@ -16,19 +17,22 @@ import {
   SNAPSHOT_ROOT,
   generateSkills,
   listSkills,
+  verifyPinnedCursorTeamKit,
   verifyPinnedUpstream,
 } from './generate-skills.mjs';
 
 const SKILLS_DIR = path.join(DIST_PSTACK, 'skills');
 const POTETO_DIR = path.join(SKILLS_DIR, POTETO_SKILL_NAME);
 const ADAPTER_PATH = path.join(DIST_PSTACK, 'docs', 'harness', 'dsh.md');
-const EXPECTED_SKILL_COUNT = 60;
+const EXPECTED_PSTACK_SKILL_COUNT = 60;
+const VENDORED_SKILLS = [...PINNED_CURSOR_TEAM_KIT.skills].sort();
+const EXPECTED_SKILL_COUNT = EXPECTED_PSTACK_SKILL_COUNT + VENDORED_SKILLS.length;
 const EXPECTED_PRINCIPLE_COUNT = 24;
 const EXPECTED_PLAYBOOK_COUNT = 22;
 
 // Non-pstack skills referenced by the bundled text but not shipped here.
 // Missing targets in this set are reported as known limitations, not failures.
-const OUT_OF_SCOPE_SKILLS = new Set(['control-cli', 'control-ui', 'deslop', 'signal']);
+const OUT_OF_SCOPE_SKILLS = new Set(['signal']);
 
 // Files that overrides/pstack is allowed to provide (design 4.2).
 const EXPECTED_OVERRIDES = new Set([
@@ -194,7 +198,16 @@ async function checkSkillTree() {
   const stray = entries.filter((entry) => !entry.isDirectory()).map((entry) => entry.name);
   if (stray.length > 0) fail(`unexpected non-directory entries in dist/pstack/skills: ${stray.join(', ')}`);
   const upstreamSkills = path.join(SNAPSHOT_ROOT, 'skills');
-  const expectedNames = existsSync(upstreamSkills) ? await listSkills(upstreamSkills) : [];
+  const vendoredSkills = path.join(CURSOR_TEAM_KIT_ROOT, 'skills');
+  const vendoredNames = existsSync(vendoredSkills) ? await listSkills(vendoredSkills) : [];
+  if (JSON.stringify(vendoredNames) !== JSON.stringify(VENDORED_SKILLS)) {
+    fail(`upstream/cursor-team-kit/skills must contain exactly ${VENDORED_SKILLS.join(', ')}, found: ${vendoredNames.join(', ') || '(none)'}`);
+  }
+  const upstreamNames = existsSync(upstreamSkills) ? await listSkills(upstreamSkills) : [];
+  if (upstreamNames.length !== EXPECTED_PSTACK_SKILL_COUNT) {
+    fail(`expected ${EXPECTED_PSTACK_SKILL_COUNT} pstack snapshot skills, found ${upstreamNames.length}`);
+  }
+  const expectedNames = [...upstreamNames, ...vendoredNames].sort();
   if (dirs.length !== EXPECTED_SKILL_COUNT) {
     fail(`expected ${EXPECTED_SKILL_COUNT} skill directories, found ${dirs.length}: ${dirs.join(', ')}`);
   }
@@ -277,6 +290,12 @@ async function checkAdaptations() {
     for (const needle of ['pstack 工作流', 'disable-model-invocation: true']) {
       if (!text.includes(needle)) fail(`poteto-help/SKILL.md is missing DSH adaptation: ${needle}`);
     }
+    if (!text.includes('bundled Cursor Team Kit skills')) {
+      fail('poteto-help/SKILL.md does not say the Cursor Team Kit skills are bundled');
+    }
+    if (text.includes('Cursor Team Kit skills and are not bundled')) {
+      fail('poteto-help/SKILL.md still says Cursor Team Kit skills are not bundled');
+    }
   }
   const setupPath = path.join(SKILLS_DIR, 'setup-pstack', 'SKILL.md');
   if (existsSync(setupPath)) {
@@ -323,6 +342,7 @@ async function checkAdaptations() {
       '`subagent`', '`subagent_fork`', 'worker.md', '`ask_user`', '`skill`', '`todo_write`',
       'timeline_tree', '`interrupt_agent`', 'Bugbot', 'Babysit', 'cloud', 'provider',
       'reasoning_effort', 'readonly: true', 'inline',
+      'deslop', 'control-ui', 'control-cli',
     ];
     for (const topic of requiredTopics) {
       if (!text.includes(topic)) fail(`docs/harness/dsh.md does not cover required DSH topic: ${topic}`);
@@ -330,6 +350,15 @@ async function checkAdaptations() {
   }
   for (const file of ['LICENSE', 'plugin.json']) {
     await requireFile(path.join(DIST_PSTACK, file), `dist/pstack/${file}`);
+  }
+  for (const file of ['LICENSE', 'lock.json']) {
+    await requireFile(path.join(DIST_PSTACK, 'cursor-team-kit', file), `dist/pstack/cursor-team-kit/${file}`);
+  }
+  const teamKitLicensePath = path.join(DIST_PSTACK, 'cursor-team-kit', 'LICENSE');
+  if (existsSync(teamKitLicensePath)) {
+    const license = await readFile(teamKitLicensePath, 'utf8');
+    if (!license.includes('MIT License')) fail('dist/pstack/cursor-team-kit/LICENSE does not contain the MIT License notice');
+    if (!license.includes('Cursor')) fail('dist/pstack/cursor-team-kit/LICENSE lost the Cursor Team Kit attribution');
   }
   const licensePath = path.join(DIST_PSTACK, 'LICENSE');
   if (existsSync(licensePath)) {
@@ -367,7 +396,11 @@ async function checkOverridesManifest() {
 /** Scan Markdown under dist/pstack/skills for relative references. */
 async function checkRelativeReferences() {
   if (!existsSync(SKILLS_DIR)) return;
-  const bundledNames = new Set(await listSkills(path.join(SNAPSHOT_ROOT, 'skills')));
+  const vendoredSkills = path.join(CURSOR_TEAM_KIT_ROOT, 'skills');
+  const bundledNames = new Set([
+    ...(await listSkills(path.join(SNAPSHOT_ROOT, 'skills'))),
+    ...(existsSync(vendoredSkills) ? await listSkills(vendoredSkills) : []),
+  ]);
   const markdownFiles = (await listFiles(SKILLS_DIR)).filter((file) => file.endsWith('.md'));
   for (const relativeFile of markdownFiles) {
     const absoluteFile = path.join(SKILLS_DIR, relativeFile);
@@ -429,6 +462,7 @@ function stripFencedCodeBlocks(text) {
 async function main() {
   try {
     await verifyPinnedUpstream();
+    await verifyPinnedCursorTeamKit();
   } catch (error) {
     fail(messageOf(error));
   }
@@ -459,7 +493,9 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`check-skills: ok (${EXPECTED_SKILL_COUNT} skills, ${EXPECTED_PRINCIPLE_COUNT} principles, ${EXPECTED_PLAYBOOK_COUNT} playbooks, dist/pstack matches a fresh build)`);
+  console.log(
+    `check-skills: ok (${EXPECTED_SKILL_COUNT} skills = ${EXPECTED_PSTACK_SKILL_COUNT} pstack + ${VENDORED_SKILLS.length} cursor-team-kit, ${EXPECTED_PRINCIPLE_COUNT} principles, ${EXPECTED_PLAYBOOK_COUNT} playbooks, dist/pstack matches a fresh build)`,
+  );
 }
 
 main().catch((error) => {
