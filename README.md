@@ -26,7 +26,17 @@ pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack
 
 本包是 DSH 插件组合包（bundle，包名 `dsh-pstack-workflow`），需要安装到 DSH 的 profile 中。安装会执行插件代码并影响该 profile 的全部会话；未开启 Full 权限时，DSH 会先请求批准。
 
-### 从 GitHub Release 安装（推荐）
+### 从 npm 安装（推荐）
+
+本包已发布到 npm（包名 `dsh-pstack-workflow`，当前版本 0.1.0）：
+
+- 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `dsh-pstack-workflow`，确认后选择启用；
+- 或在会话中由主代理执行 `plugin_manager({ action: 'install_bundle', target: 'dsh-pstack-workflow' })`；
+- 或使用命令行：`dsh plugin --profile web add dsh-pstack-workflow`（把 `web` 换成实际使用的 profile 名）。
+
+npm 包已包含预构建的 `dist/`，安装时不需要运行构建脚本。
+
+### 从 GitHub Release 安装（tarball）
 
 0.1.0 的发布包是 Release 附件 `dsh-pstack-workflow-0.1.0.tgz`：
 

@@ -1,9 +1,16 @@
 {
   "name": "dsh-pstack-workflow",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "pstack for DeepSeek Harness: poteto-mode skills with a tool-level Poteto gate, minimal settings, and upstream version check.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Inventos886/dsh-pstack-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Inventos886/dsh-pstack-workflow/issues"
+  },
+  "homepage": "https://github.com/Inventos886/dsh-pstack-workflow#readme",
   "type": "module",
   "exports": {
     ".": "./index.js",
