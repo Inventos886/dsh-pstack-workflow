@@ -26,7 +26,7 @@
 2. 用 `npm pack` 生成 `.tmp/pack/dsh-pstack-workflow-0.1.1.tgz`。
 3. 提交 main（`ALLOW_MAIN_COMMIT=1`），打 annotated tag `v0.1.1` 并推送（`ALLOW_MAIN_PUSH=1`）。
 4. 用 GitHub API 创建 Release 并上传 tarball 附件。
-5. 执行 `npm publish`，核对 npm 版本、gitHead、Release 与远端引用。
+5. 执行 `npm publish`，核对 npm 版本、dist.shasum、Release 与远端引用。
 
 ## 风险与限制
 

@@ -17,4 +17,4 @@ pstack 上游的 `poteto-mode` 与 `poteto-help` 引用了 `deslop`、`control-u
 2. `upstream/cursor-team-kit/lock.json` 与 `lib/upstream.js` 的钉定一致，`dist/pstack/cursor-team-kit/` 含 LICENSE 与 lock.json。
 3. 适配覆盖层、README 与 AGENTS 不再声称这三个技能未随包，并与 63 个技能的计数一致。
 4. `pnpm run ci` 全部通过。
-5. GitHub 存在 v0.1.1 tag 与 Release（附件 `dsh-pstack-workflow-0.1.1.tgz`）；npm 上 `dsh-pstack-workflow@0.1.1` 可查且 gitHead 指向发布提交。
+5. GitHub 存在 v0.1.1 tag 与 Release（附件 `dsh-pstack-workflow-0.1.1.tgz`）；npm 上 `dsh-pstack-workflow@0.1.1` 可查、`latest` 指向 0.1.1，且 dist.shasum 与发布 tarball 一致。
