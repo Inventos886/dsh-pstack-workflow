@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "pstack 工作流",
+    "description": "随包提供 60 个 pstack 原生技能，以工具门禁强制 Poteto 规则，附最小设置区块与上游版本检查。DeepSeek Harness 兼容插件。"
+  }
+}

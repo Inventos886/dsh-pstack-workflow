@@ -1,0 +1,15 @@
+# dsh-pstack-workflow bundle patch.
+#
+# pstack-workflow owns the Poteto gate, settings routes, and the upstream
+# version check. pstack-workflow-skills exposes the bundled pstack skill
+# tree through DSH's native skill filesystem provider.
+- insert:
+    - id: pstack-workflow
+      name: dsh-pstack-workflow
+    - id: pstack-workflow-skills
+      name: "@deepseek-ai/dsh-skill-filesystem"
+      config:
+        providerName: pstack-workflow
+        includeDefaultRoots: false
+        watch: false
+        bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-pstack-workflow/package.json')), 'dist/pstack/skills')

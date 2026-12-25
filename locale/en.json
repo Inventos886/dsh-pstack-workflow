@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "pstack workflow",
+    "description": "Bundles the 60 native pstack skills and enforces a Poteto tool gate with a minimal settings section and upstream version check. DeepSeek Harness compatibility plugin."
+  }
+}

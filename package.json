@@ -1,0 +1,60 @@
+{
+  "name": "dsh-pstack-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "pstack for DeepSeek Harness: poteto-mode skills with a tool-level Poteto gate, minimal settings, and upstream version check.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "dist",
+    "scripts",
+    "upstream/lock.json",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "AGENTS.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "build": "node scripts/generate-skills.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "check:manifest": "node scripts/check-manifest.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "test": "node --test tests/*.test.js",
+    "ci": "pnpm run build && pnpm run typecheck && pnpm run lint && pnpm run check:manifest && pnpm run check:skills && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript": "^5.9.3"
+  }
+}
