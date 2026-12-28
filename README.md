@@ -28,7 +28,7 @@ pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack
 
 ### 从 npm 安装（推荐）
 
-本包已发布到 npm（包名 `dsh-pstack-workflow`，当前版本 0.1.1）：
+本包已发布到 npm（包名 `dsh-pstack-workflow`，当前版本 0.1.2）：
 
 - 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `dsh-pstack-workflow`，确认后选择启用；
 - 或在会话中由主代理执行 `plugin_manager({ action: 'install_bundle', target: 'dsh-pstack-workflow' })`；
@@ -38,16 +38,16 @@ npm 包已包含预构建的 `dist/`，安装时不需要运行构建脚本。
 
 ### 从 GitHub Release 安装（tarball）
 
-0.1.1 的发布包是 Release 附件 `dsh-pstack-workflow-0.1.1.tgz`：
+0.1.2 的发布包是 Release 附件 `dsh-pstack-workflow-0.1.2.tgz`：
 
-- 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `https://github.com/Inventos886/dsh-pstack-workflow/releases/download/v0.1.1/dsh-pstack-workflow-0.1.1.tgz`（或先下载该附件，再输入其绝对路径）；
+- 在 DSH 侧边栏打开“插件”页，点击“添加插件”，输入 `https://github.com/Inventos886/dsh-pstack-workflow/releases/download/v0.1.2/dsh-pstack-workflow-0.1.2.tgz`（或先下载该附件，再输入其绝对路径）；
 - 或在会话中由主代理执行 `plugin_manager({ action: 'install_bundle', target: '<tarball URL 或绝对路径>' })`；
-- 或使用命令行：`dsh plugin --profile web add ./dsh-pstack-workflow-0.1.1.tgz`（把 `web` 换成实际使用的 profile 名）。
+- 或使用命令行：`dsh plugin --profile web add ./dsh-pstack-workflow-0.1.2.tgz`（把 `web` 换成实际使用的 profile 名）。
 
 ### 从 Git 仓库安装
 
 ```sh
-dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.1
+dsh plugin --profile web add github:Inventos886/dsh-pstack-workflow#v0.1.2
 ```
 
 “添加插件”与 `plugin_manager` 的 `install_bundle` 接受同一 spec。`dist/` 已随仓库提交，安装时不需要运行构建脚本；建议固定到 tag 或 commit，避免后续推送改变实际运行内容。
