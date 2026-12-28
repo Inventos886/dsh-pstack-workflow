@@ -4,8 +4,8 @@ pstack skills 在 DeepSeek Harness（DSH）的兼容插件。随包提供 pstack
 
 ## 版本与适用环境
 
-- 当前版本：`0.1.1`
-- 适用 DSH 版本：`0.3.0-rc5`（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.5`）
+- 当前版本：`0.1.2`
+- 适用 DSH 版本：`0.4.0`（`package.json` 的 `engines.dsh` 为 `^0.4.0-rc.1`，覆盖 0.4.0-rc.1、0.4.0 稳定版及后续 0.4.x）
 - 运行环境：Node.js >= 20
 
 ## 功能
